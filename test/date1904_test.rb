@@ -8,7 +8,7 @@ describe SimpleXlsxReader do
 
   it 'supports converting dates with the 1904 date system' do
     _(subject.to_hash).must_equal(
-      'date1904' => [[Date.parse('2014-05-01')]]
+      { 'date1904' => [[Date.parse('2014-05-01')]] }
     )
   end
 end
