@@ -60,44 +60,46 @@ TestXlsxBuilder = Struct.new(:shared_strings, :styles, :sheets, :workbook, :rels
   end
 
   def archive
-    tmpfile = Tempfile.new(['workbook', '.xlsx'])
-    tmpfile.binmode
-    tmpfile.rewind
+    @archive ||= begin
+      tmpfile = Tempfile.new(['workbook', '.xlsx'])
+      tmpfile.binmode
+      tmpfile.rewind
 
-    Zip::File.open(tmpfile.path, create: true) do |zip|
-      zip.mkdir('xl')
+      Zip::File.open(tmpfile.path, create: true) do |zip|
+        zip.mkdir('xl')
 
-      zip.get_output_stream('xl/workbook.xml') do |wb_file|
-        wb_file.write(workbook)
-      end
-
-      zip.get_output_stream('xl/styles.xml') do |styles_file|
-        styles_file.write(styles)
-      end
-
-      if shared_strings
-        zip.get_output_stream('xl/sharedStrings.xml') do |ss_file|
-          ss_file.write(shared_strings)
-        end
-      end
-
-      zip.mkdir('xl/worksheets')
-
-      sheets.each_with_index do |sheet, i|
-        zip.get_output_stream("xl/worksheets/sheet#{i + 1}.xml") do |sf|
-          sf.write(sheet)
+        zip.get_output_stream('xl/workbook.xml') do |wb_file|
+          wb_file.write(workbook)
         end
 
-        if rels[i]
-          zip.mkdir('xl/worksheets/_rels')
-          zip.get_output_stream("xl/worksheets/_rels/sheet#{i + 1}.xml.rels") do |rf|
-            rf.write(rels[i])
+        zip.get_output_stream('xl/styles.xml') do |styles_file|
+          styles_file.write(styles)
+        end
+
+        if shared_strings
+          zip.get_output_stream('xl/sharedStrings.xml') do |ss_file|
+            ss_file.write(shared_strings)
+          end
+        end
+
+        zip.mkdir('xl/worksheets')
+
+        sheets.each_with_index do |sheet, i|
+          zip.get_output_stream("xl/worksheets/sheet#{i + 1}.xml") do |sf|
+            sf.write(sheet)
+          end
+
+          if rels[i]
+            zip.mkdir('xl/worksheets/_rels')
+            zip.get_output_stream("xl/worksheets/_rels/sheet#{i + 1}.xml.rels") do |rf|
+              rf.write(rels[i])
+            end
           end
         end
       end
-    end
 
-    tmpfile
+      tmpfile
+    end
   end
 end
 
