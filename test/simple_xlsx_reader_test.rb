@@ -87,12 +87,14 @@ describe SimpleXlsxReader do
         end
 
       _(result[0]).must_equal(
-        name: 'Big Bird',
-        title: 'The Number 1',
-        body: 'The Greatest',
-        created_at: Time.parse('2002-01-01 11:00:00 UTC'),
-        count: 1,
-        "URL" => 'This uses the HYPERLINK() function'
+        {
+          name: 'Big Bird',
+          title: 'The Number 1',
+          body: 'The Greatest',
+          created_at: Time.parse('2002-01-01 11:00:00 UTC'),
+          count: 1,
+          "URL" => 'This uses the HYPERLINK() function'
+        }
       )
 
       _(rows.slurped?).must_equal false
@@ -821,7 +823,7 @@ describe SimpleXlsxReader do
 
       sheet = SimpleXlsxReader.open(xlsx.archive.path).sheets[0].tap(&:slurp)
       _(sheet.load_errors).must_equal(
-        [0, 0] => 'invalid value for Float(): "14 is a date style; this is not a date"'
+        { [0, 0] => 'invalid value for Float(): "14 is a date style; this is not a date"' }
       )
     end
   end

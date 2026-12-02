@@ -9,8 +9,10 @@ describe SimpleXlsxReader do
 
   it 'able to load file from google docs' do
     _(subject.to_hash).must_equal(
-      'List 1' => [['Empty gdocs list 1']],
-      'List 2' => [['Empty gdocs list 2']]
+      {
+        'List 1' => [['Empty gdocs list 1']],
+        'List 2' => [['Empty gdocs list 2']]
+      }
     )
   end
 end
