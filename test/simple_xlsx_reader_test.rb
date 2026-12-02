@@ -1281,4 +1281,28 @@ describe SimpleXlsxReader do
       _(sheet.rows.slurp[1][4]).must_equal(300.0)
     end
   end
+
+  describe 'zip content errors' do
+    it 'raises ZipContentError when xl/workbook.xml is missing' do
+      buffer = Zip::OutputStream.write_buffer do |zio|
+        zio.put_next_entry('hello.txt')
+        zio.write('not an xlsx file')
+      end
+
+      err = _(-> { SimpleXlsxReader.parse(buffer.string) })
+        .must_raise(SimpleXlsxReader::ZipContentError)
+      _(err.message).must_include('xl/workbook.xml')
+    end
+
+    it 'raises ZipContentError when xl/styles.xml is missing' do
+      buffer = Zip::OutputStream.write_buffer do |zio|
+        zio.put_next_entry('xl/workbook.xml')
+        zio.write('<workbook><sheets/></workbook>')
+      end
+
+      err = _(-> { SimpleXlsxReader.parse(buffer.string) })
+        .must_raise(SimpleXlsxReader::ZipContentError)
+      _(err.message).must_include('xl/styles.xml')
+    end
+  end
 end
