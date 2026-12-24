@@ -93,7 +93,9 @@ module SimpleXlsxReader
 
         relationship_file_name = "xl/worksheets/_rels/sheet#{i}.xml.rels"
         if (rel = entry_at(relationship_file_name))
-          parser.xrels_file = rel.get_input_stream
+          # Streams of a workbook in memory share one position, so reading this
+          # one later would move the sheet's.
+          parser.xrels_file = StringIO.new(rel.get_input_stream.read)
         end
 
         loader.sheet_parsers << parser
