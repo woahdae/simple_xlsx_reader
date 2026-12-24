@@ -1001,6 +1001,12 @@ describe SimpleXlsxReader do
       _(@row[8].friendly_name).must_equal 'GUI-made hyperlink'
     end
 
+    it 'reads hyperlinks created via the GUI when loading from a string' do
+      row = SimpleXlsxReader.parse(File.binread(xlsx.archive.path)).sheets[0].rows.to_a[0]
+      _(row[8]).must_be_instance_of SXR::Hyperlink
+      _(row[8].url).must_equal 'http://www.example.com/hyperlink-gui'
+    end
+
     it "reads 'Generic' cells with numbers as numbers" do
       _(@row[9]).must_equal 1
     end
